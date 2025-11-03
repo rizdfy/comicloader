@@ -1,0 +1,326 @@
+/* === Comic Loader styles (updated for single-page viewer layout) === */
+
+/* Variables */
+:root {
+  --bg: #f6f7fb;
+  --card: #ffffff;
+  --muted: #6b7280;
+  --primary: #374151;
+  --nav-bg: #111827;
+  --shadow-1: rgba(15,23,42,0.06);
+  --shadow-2: rgba(2,6,23,0.06);
+
+  /* size tweaks to match screenshot */
+  --left-width: 360px;   /* width of left column (stats + log) */
+  --stat-h: 72px;        /* height per stat box (Sebelum / Sesudah) */
+  --viewer-gap: 16px;
+}
+
+/* Page layout */
+* { box-sizing: border-box; }
+body {
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  padding: 20px;
+  background: var(--bg);
+  color: #111827;
+  margin: 0;
+}
+
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+  padding-bottom: 40px;
+}
+
+/* Headings */
+h1 { margin: 0 0 6px 0; font-size: 20px; }
+p.lead { margin: 0 0 14px 0; color: var(--muted); font-size: 13px; }
+
+/* Controls (top area) */
+.controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.controls-right { margin-left: auto; display:flex; gap:8px; align-items:center; }
+
+/* Buttons / inputs */
+button {
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 0;
+  background: var(--primary);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1;
+}
+
+button.ghost { background: transparent; color: var(--primary); border: 1px solid #e6edf3; }
+
+select, input[type="number"], input[type="text"] {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+/* Stack / carousel */
+#stack-container {
+  position: relative;
+  height: 280px;
+  margin: 18px 0 6px;
+  overflow: visible;
+}
+
+.stack-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 160px;
+  height: 240px;
+  background: var(--card);
+  border-radius: 10px;
+  box-shadow: 0 6px 20px var(--shadow-1);
+  display:flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 8px;
+  transition: transform .25s ease, box-shadow .2s;
+  box-sizing: border-box;
+}
+
+.stack-card.selected {
+  box-shadow: 0 12px 30px rgba(15,23,42,0.12);
+  transform: translate(-50%, -50%) scale(1.06);
+  z-index: 5;
+}
+
+.stack-card img {
+  width: 120px;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 6px;
+  display:block;
+}
+
+.caption {
+  text-align: center;
+  font-size: 13px;     /* improved readability */
+  margin-top: 8px;
+  color: #111827;
+  line-height: 1.15;
+  max-width: 140px;
+  word-break: break-word;
+}
+
+/* Center controls group (nav above, run below) */
+.center-controls {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap: 14px;
+  margin-top: 10px;
+  margin-bottom: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  flex-direction: column;
+}
+
+/* nav-controls (row 1) */
+.nav-controls {
+  display:flex;
+  gap: 10px;
+  justify-content:center;
+  align-items:center;
+}
+
+/* style for arrows (left/right) */
+.nav-controls button {
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--nav-bg);
+  color: #fff;
+  font-weight: 600;
+  font-size: 16px;
+  width: 50px;
+  height: 40px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing: border-box;
+}
+
+/* Run buttons group (row 2) */
+.run-group {
+  display:flex;
+  gap:8px;
+  align-items:center;
+  justify-content:center;
+}
+
+/* Progress box */
+#progress {
+  font-family: monospace;
+  color: var(--primary);
+  min-width: 72px;
+  text-align: center;
+  background: #fff;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #eef2f7;
+  box-sizing: border-box;
+}
+
+/* LEFT / RIGHT simulation layout */
+.sim-wrap {
+  display: flex;
+  gap: var(--viewer-gap);
+  align-items: flex-start;
+  justify-content: flex-start;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 12px;
+}
+
+/* make sure columns behave */
+.sim-col { box-sizing: border-box; }
+
+/* left column: stats + log (match screenshot widths/heights) */
+.stats-col {
+  width: var(--left-width);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Stats box style (Sebelum & Sesudah) */
+.stats-box {
+  background: var(--card);
+  border: 2px solid #cfcfcf;
+  border-radius: 8px;
+  padding: 10px;
+  height: var(--stat-h);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap: 8px;
+  box-shadow: 0 6px 18px var(--shadow-2);
+}
+
+/* Values */
+.stat { font-weight:700; font-size:14px; }
+.stat-label { font-size:13px; color:var(--muted); }
+
+/* Log box (middle) */
+.log-box {
+  border: 2px solid #cfcfcf;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--card);
+  display:flex;
+  flex-direction:column;
+}
+.log-title {
+  padding: 8px 10px;
+  background: #f3f4f6;
+  border-bottom: 1px solid #cfcfcf;
+  font-weight:700;
+  font-size:13px;
+}
+#log {
+  width:100%;
+  height: 220px;
+  padding:8px 10px;
+  border:0;
+  resize:none;
+  background: #0f172a;
+  color: #dbeafe;
+  font-family: monospace;
+  font-size:12px;
+  line-height:1.35;
+  overflow:auto;
+}
+
+/* right column: single page viewer (match screenshot box) */
+.view-col {
+  flex: 1 1 auto;
+  min-width: 360px;
+  max-width: calc(100% - var(--left-width) - 40px);
+  box-sizing: border-box;
+}
+
+/* page view wrapper to match look in screenshot */
+.page-view-box {
+  border: 2px solid #cfcfcf;
+  border-radius: 8px;
+  background: var(--card);
+  padding: 12px;
+  box-shadow: 0 4px 12px rgba(2,6,23,0.03);
+  height: calc(var(--stat-h) * 2 + 12px);
+  display:flex;
+  flex-direction:column;
+}
+
+/* caption above */
+.page-caption-top { font-size:13px; color:var(--muted); margin-bottom:8px; }
+
+/* the inner white viewer with its own scroll */
+.page-view {
+  flex:1 1 auto;
+  border:1px solid #ddd;
+  border-radius:6px;
+  background:#fff;
+  overflow:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:10px;
+  position:relative;
+}
+
+/* image inside viewer */
+#page-view-img {
+  max-width:100%;
+  max-height:100%;
+  height:auto;
+  display:block;
+}
+
+/* caption under image if used */
+.page-view-caption {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  margin-top:6px;
+}
+
+/* keep any previous sim-images rules (for backward compat) but hide grid usage when single viewer in use */
+.sim-images { display: none; }
+
+/* small helpers */
+.hidden { display: none !important; }
+label { font-size: 13px; color: var(--muted); display:flex; gap:8px; align-items:center; }
+
+/* responsive tweaks */
+@media (max-width: 900px) {
+  .sim-wrap { flex-direction: column; }
+  .stats-col { width: 100%; order: 1; }
+  .view-col { order: 2; max-width: 100%; }
+  .page-view-box { height: auto; }
+  #log { height: 160px; }
+}
+
+@media (max-width: 700px) {
+  .controls { gap: 6px; }
+  .controls-right { margin-left: 0; width: 100%; justify-content: flex-end; }
+  .nav-controls button { width: 40px; height: 36px; font-size: 13px; }
+  .stack-card { width: 140px; height: 220px; }
+  .caption { font-size: 12px; }
+}

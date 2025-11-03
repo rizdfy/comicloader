@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Comic Loader — Demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container" role="main">
+    <h1>Comic Loader</h1>
+    <p class="lead">Alur: <strong>Load Comic</strong> → Pilih Komik → <strong>Load Chapters</strong> → Pilih Chapter → Jalankan simulasi.</p>
+
+    <!-- TOP: Load buttons + selects + selected title/id on right -->
+    <div class="controls" aria-label="top-controls" style="align-items:center;">
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button id="btn-load-comics" type="button">Load Comic</button>
+        <select id="comic-list" aria-label="Pilih komik"></select>
+      </div>
+
+      <div style="display:flex; gap:8px; align-items:center; margin-left:10px;">
+        <button id="btn-load-chapters" type="button">Load Chapters</button>
+        <select id="chapter-list" aria-label="Pilih chapter"></select>
+      </div>
+
+      <div class="controls-right" style="margin-left:auto; text-align:right;">
+        <div style="font-size:14px;"><strong id="selected-title">—</strong></div>
+        <div style="font-size:12px; color:var(--muted)">ID: <span id="selected-id">—</span></div>
+      </div>
+    </div>
+
+    <!-- STACK / carousel -->
+    <div id="stack-container" aria-live="polite"></div>
+
+    <!-- NAV (row 1) centered -->
+    <div class="center-controls" style="margin-top:8px; align-items:center;">
+      <div class="nav-controls" style="display:flex; gap:12px; justify-content:center;">
+        <button id="nav-left" type="button" aria-label="Sebelumnya">◀</button>
+        <button id="nav-right" type="button" aria-label="Berikutnya">▶</button>
+      </div>
+
+      <!-- RUN (row 2) centered below nav -->
+      <div class="run-group" style="margin-top:12px; display:flex; gap:8px; align-items:center; justify-content:center;">
+        <button id="btn-simulate" type="button">Run (1)</button>
+        <button id="btn-simulate-many" type="button">Run (N)</button>
+        <div id="progress" role="status" aria-live="polite" style="min-width:60px; text-align:center;">0 / 0</div>
+      </div>
+    </div>
+
+    <!-- INPUTS: jumlah akun, template komentar, preview -->
+    <div class="controls" style="justify-content:center; gap:12px; margin-top:14px; align-items:center;">
+      <input id="input-jumlah" type="number" min="1" value="5" aria-label="Jumlah akun" style="width:72px;"/>
+
+      <input id="input-comment-template" type="text" placeholder="Template komentar (opsional)" aria-label="Template komentar" style="min-width:260px;" />
+
+
+      <button id="btn-preview-account" type="button">Preview Account</button>
+
+      <div id="preview-account" style="font-family:monospace; font-size:13px; margin-left:8px;"></div>
+    </div>
+
+    <!-- SIMULATION AREA: left = stats+log; right = single page viewer -->
+    <div id="sim-wrap" class="sim-wrap" style="margin-top:18px;">
+      <!-- LEFT: Sebelum / Log / Sesudah stacked -->
+      <div class="sim-col stats-col" style="width:360px; display:flex; flex-direction:column; gap:10px;">
+        <!-- Sebelum -->
+        <div class="stats-box" role="region" aria-label="Sebelum">
+          <div style="display:flex; gap:8px; align-items:center;">
+            <div style="font-size:13px; color:var(--muted);">Sebelum</div>
+          </div>
+          <div id="stat-before" class="stat">—</div>
+        </div>
+
+        <!-- Log -->
+        <div class="log-box" style="border:2px solid #cfcfcf; border-radius:8px; overflow:hidden; background:var(--card);">
+          <div class="log-title" style="padding:8px 10px; background:#f3f4f6; border-bottom:1px solid #cfcfcf; font-weight:700;">Log</div>
+          <textarea id="log" readonly aria-label="Log proses" style="width:100%; height:220px; padding:8px 10px; border:0; resize:none; background:#ffffff; color:#000000; font-family:monospace; font-size:12px;"></textarea>
+        </div>
+
+        <!-- Sesudah -->
+        <div class="stats-box" role="region" aria-label="Sesudah">
+          <div style="display:flex; gap:8px; align-items:center;">
+            <div style="font-size:13px; color:var(--muted);">Sesudah</div>
+          </div>
+          <div id="stat-after" class="stat">—</div>
+        </div>
+      </div>
+
+      <!-- RIGHT: single page viewer -->
+      <div class="sim-col view-col" style="flex:1 1 auto; min-width:360px; max-width:50%;">
+        <div class="page-view-box" style="border:2px solid #cfcfcf; border-radius:8px; padding:12px; background:var(--card); box-shadow:0 4px 12px rgba(2,6,23,0.03); height: calc(205px * 2 + 12px); display:flex; flex-direction:column;">
+          <div class="page-caption-top" style="font-size:13px; color:var(--muted); margin-bottom:8px;">Simulasi baca berlangsung...</div>
+          <div id="page-view" class="page-view" style="flex:1 1 auto; border:1px solid #ddd; border-radius:6px; background:#fff; overflow:auto; display:flex; align-items:center; justify-content:center; padding:10px;">
+            <!-- JS akan update gambar di sini -->
+            <img id="page-view-img" alt="chapter page" src="" loading="lazy" decoding="async" style="max-width:100%; height:auto; display:block;" />
+            <div id="page-view-caption" class="page-view-caption" style="position:absolute; bottom:18px; left:50%; transform:translateX(-50%); color:var(--muted); font-size:12px; display:none;">chapter page</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Firebase libs (script.js mungkin memerlukan ini) -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+
+  <!-- main script -->
+  <script src="script.js"></script>
+</body>
+</html>
